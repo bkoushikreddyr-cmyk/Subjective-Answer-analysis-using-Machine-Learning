@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+
+{% block title %}Login - ASAG{% endblock %}
+
+{% block content %}
+<style>
+    /* 3D Design Elements for Login */
+    :root {
+        --primary-100: #4f46e5;
+        --primary-200: #6366f1;
+        --primary-300: #818cf8;
+        --accent-1: #10b981;
+        --bg-light: #f8fafc;
+        --bg-white: #ffffff;
+        --shadow-3d: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05) inset;
+        --shadow-hover: 0 25px 30px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(79, 70, 229, 0.1) inset;
+        --shadow-glow: 0 0 30px rgba(79, 70, 229, 0.3);
+    }
+
+    body {
+        background: var(--bg-light);
+    }
+
+    /* 3D Login Container */
+    .login-container-3d {
+        perspective: 1000px;
+        margin: 2rem auto;
+    }
+
+    .login-card-3d {
+        background: var(--bg-white);
+        border-radius: 2rem;
+        padding: 2.5rem;
+        box-shadow: var(--shadow-3d);
+        transform: rotateX(0deg) rotateY(0deg) translateZ(0);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .login-card-3d:hover {
+        transform: rotateX(1deg) rotateY(1deg) translateZ(10px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .login-card-3d::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.03) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+        z-index: 0;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .login-header {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    /* 3D Icon */
+    .login-icon-3d {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 15px 20px -10px rgba(79, 70, 229, 0.4);
+        transform: translateZ(20px);
+        transition: transform 0.3s ease;
+        position: relative;
+    }
+
+    .login-icon-3d i {
+        font-size: 2.5rem;
+        color: white;
+        filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+    }
+
+    .login-card-3d:hover .login-icon-3d {
+        transform: translateZ(40px) scale(1.1);
+    }
+
+    /* 3D Form Elements */
+    .form-group-3d {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-3d {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        transform: translateZ(10px);
+        transition: transform 0.3s ease;
+    }
+
+    .input-wrapper-3d {
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.3s ease;
+    }
+
+    .input-wrapper-3d:focus-within {
+        transform: translateZ(10px);
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        transition: all 0.3s ease;
+        z-index: 2;
+    }
+
+    .form-control-3d {
+        width: 100%;
+        padding: 0.875rem 1rem 0.875rem 2.75rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 1rem;
+        background: var(--bg-white);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        transform: translateZ(0);
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-control-3d:focus {
+        outline: none;
+        border-color: var(--primary-200);
+        box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.3), 0 0 0 3px rgba(79, 70, 229, 0.1);
+        transform: translateZ(5px);
+    }
+
+    .form-control-3d:hover {
+        border-color: var(--primary-100);
+        transform: translateZ(2px);
+    }
+
+    /* 3D Checkbox */
+    .checkbox-wrapper-3d {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transform: translateZ(0);
+        transition: transform 0.3s ease;
+    }
+
+    .checkbox-wrapper-3d:hover {
+        transform: translateZ(5px);
+    }
+
+    .checkbox-wrapper-3d input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--gray-300);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .checkbox-wrapper-3d input[type="checkbox"]:checked {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        border-color: transparent;
+    }
+
+    /* 3D Button */
+    .btn-3d-primary {
+        width: 100%;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        color: white;
+        padding: 1rem;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        transform: translateY(0) translateZ(0);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        z-index: 1;
+    }
+
+    .btn-3d-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s ease;
+        z-index: -1;
+    }
+
+    .btn-3d-primary:hover {
+        transform: translateY(-3px) translateZ(10px);
+        box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-3d-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-3d-primary:active {
+        transform: translateY(0) translateZ(5px);
+    }
+
+    /* 3D Link */
+    .link-3d {
+        color: var(--primary-100);
+        text-decoration: none;
+        font-weight: 600;
+        position: relative;
+        display: inline-block;
+        transform: translateZ(0);
+        transition: all 0.3s ease;
+    }
+
+    .link-3d::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary-100), var(--primary-300));
+        transition: width 0.3s ease;
+    }
+
+    .link-3d:hover {
+        transform: translateZ(5px);
+        color: var(--primary-200);
+    }
+
+    .link-3d:hover::after {
+        width: 100%;
+    }
+
+    /* Floating Elements */
+    .float-element {
+        position: absolute;
+        animation: float 3s ease-in-out infinite;
+        opacity: 0.1;
+        z-index: 0;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) translateZ(0); }
+        50% { transform: translateY(-10px) translateZ(20px); }
+    }
+
+    /* Divider */
+    .divider-3d {
+        text-align: center;
+        position: relative;
+        margin: 2rem 0;
+    }
+
+    .divider-3d::before,
+    .divider-3d::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: calc(50% - 70px);
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--primary-200), transparent);
+    }
+
+    .divider-3d::before {
+        left: 0;
+    }
+
+    .divider-3d::after {
+        right: 0;
+    }
+
+    .divider-3d span {
+        background: var(--bg-white);
+        padding: 0 1rem;
+        color: var(--gray-500);
+        font-size: 0.875rem;
+    }
+
+    /* Alert Messages */
+    .alert-3d {
+        position: relative;
+        padding: 1rem 1rem 1rem 2.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        transform: translateZ(0);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+        animation: slideIn 0.3s ease;
+        border-left: 4px solid;
+        z-index: 2;
+    }
+
+    .alert-3d i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .alert-3d.success {
+        background: #d1fae5;
+        border-left-color: #10b981;
+        color: #065f46;
+    }
+
+    .alert-3d.error {
+        background: #fee2e2;
+        border-left-color: #ef4444;
+        color: #991b1b;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateY(-10px) translateZ(-10px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0) translateZ(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="container" style="max-width: 500px; padding: 3rem 0;">
+    <div class="login-container-3d">
+        <div class="login-card-3d">
+            <!-- Floating Background Elements -->
+            <div class="float-element" style="top: 10%; left: 10%;">
+                <i class="fas fa-robot" style="font-size: 4rem; color: var(--primary-100);"></i>
+            </div>
+            <div class="float-element" style="bottom: 10%; right: 10%; animation-delay: 1s;">
+                <i class="fas fa-brain" style="font-size: 4rem; color: var(--primary-300);"></i>
+            </div>
+
+            <!-- Header -->
+            <div class="login-header">
+                <div class="login-icon-3d">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    <span style="background: linear-gradient(135deg, var(--primary-100), var(--primary-300)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        Welcome Back
+                    </span>
+                </h2>
+                <p style="color: var(--gray-600);">Login to access your ASAG dashboard</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert-3d {{ category }}">
+                            <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form method="POST" action="{{ url_for('login') }}" style="position: relative; z-index: 1;">
+                <div class="form-group-3d">
+                    <label class="form-label-3d" for="username">
+                        <i class="fas fa-user" style="margin-right: 0.5rem;"></i> Username
+                    </label>
+                    <div class="input-wrapper-3d">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" class="form-control-3d" id="username" name="username" 
+                               placeholder="Enter your username" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group-3d">
+                    <label class="form-label-3d" for="password">
+                        <i class="fas fa-lock" style="margin-right: 0.5rem;"></i> Password
+                    </label>
+                    <div class="input-wrapper-3d">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" class="form-control-3d" id="password" name="password" 
+                               placeholder="Enter your password" required>
+                        <i class="fas fa-eye" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--gray-400); cursor: pointer;" 
+                           onclick="togglePassword()"></i>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <label class="checkbox-wrapper-3d">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span style="color: var(--gray-600);">Remember me</span>
+                    </label>
+                    <a href="#" class="link-3d" style="font-size: 0.875rem;">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-3d-primary">
+                    <i class="fas fa-sign-in-alt" style="margin-right: 0.5rem;"></i> Login
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider-3d">
+                <span>OR</span>
+            </div>
+
+            <!-- Register Link -->
+            <div style="text-align: center; position: relative; z-index: 1;">
+                <p style="color: var(--gray-600); margin-bottom: 1rem;">Don't have an account?</p>
+                <a href="{{ url_for('register') }}" class="btn-3d-primary" style="width: auto; display: inline-block; padding: 0.75rem 2rem; background: linear-gradient(135deg, var(--gray-600), var(--gray-800));">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </a>
+            </div>
+
+            <!-- Features List -->
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--gray-200); position: relative; z-index: 1;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+                    <div>
+                        <i class="fas fa-bolt" style="color: var(--primary-200); margin-bottom: 0.25rem;"></i>
+                        <p style="font-size: 0.75rem; color: var(--gray-600);">Instant Scoring</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-chart-line" style="color: var(--primary-200); margin-bottom: 0.25rem;"></i>
+                        <p style="font-size: 0.75rem; color: var(--gray-600);">Analytics</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-history" style="color: var(--primary-200); margin-bottom: 0.25rem;"></i>
+                        <p style="font-size: 0.75rem; color: var(--gray-600);">History</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        // Toggle eye icon
+        const eyeIcon = event.target;
+        eyeIcon.classList.toggle('fa-eye');
+        eyeIcon.classList.toggle('fa-eye-slash');
+    }
+
+    // Add input animations
+    document.querySelectorAll('.form-control-3d').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateZ(10px)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateZ(0)';
+        });
+    });
+
+    // Auto-hide alerts
+    setTimeout(function() {
+        document.querySelectorAll('.alert-3d').forEach(function(alert) {
+            alert.style.transition = 'opacity 0.5s, transform 0.5s';
+            alert.style.opacity = '0';
+            alert.style.transform = 'translateY(-10px) translateZ(-10px)';
+            setTimeout(function() {
+                alert.remove();
+            }, 500);
+        });
+    }, 5000);
+</script>
+{% endblock %}

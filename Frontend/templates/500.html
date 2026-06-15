@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: 4rem 0;">
+    <div style="font-size: 6rem; color: var(--danger);">500</div>
+    <h1 style="margin-bottom: 1rem;">Internal Server Error</h1>
+    <p style="color: var(--gray-600); margin-bottom: 2rem;">Something went wrong on our end. Please try again later.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        <i class="fas fa-home"></i> Go Home
+    </a>
+</div>
+{% endblock %}

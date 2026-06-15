@@ -1,0 +1,554 @@
+{% extends "base.html" %}
+
+{% block title %}ASAG - Home{% endblock %}
+
+{% block content %}
+<style>
+    /* 3D Design Elements */
+    :root {
+        --primary-100: #4f46e5;
+        --primary-200: #6366f1;
+        --primary-300: #818cf8;
+        --accent-1: #10b981;
+        --accent-2: #f59e0b;
+        --accent-3: #ef4444;
+        --bg-light: #f8fafc;
+        --bg-white: #ffffff;
+        --shadow-3d: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05) inset;
+        --shadow-hover: 0 25px 30px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(79, 70, 229, 0.1) inset;
+    }
+
+    body {
+        background: var(--bg-light);
+    }
+
+    /* Hero Section with 3D Elements */
+    .hero-section {
+        position: relative;
+        background: var(--bg-white);
+        border-radius: 2rem;
+        padding: 4rem 2rem;
+        margin-bottom: 4rem;
+        box-shadow: var(--shadow-3d);
+        transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+        transition: transform 0.3s ease;
+        overflow: hidden;
+    }
+
+    .hero-section:hover {
+        transform: perspective(1000px) rotateX(1deg) rotateY(1deg);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.03) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* 3D Cards */
+    .card-3d {
+        background: var(--bg-white);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: var(--shadow-3d);
+        transform: translateY(0) rotateX(0deg);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-3d:hover {
+        transform: translateY(-10px) rotateX(2deg);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .card-3d::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-100), var(--primary-300), var(--accent-1));
+        border-radius: 1.5rem 1.5rem 0 0;
+    }
+
+    /* Floating 3D Icons */
+    .icon-3d {
+        font-size: 3rem;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 10px 8px rgba(79, 70, 229, 0.2));
+        transform: translateZ(20px);
+        transition: transform 0.3s ease;
+    }
+
+    .card-3d:hover .icon-3d {
+        transform: translateZ(40px) scale(1.1);
+    }
+
+    /* 3D Steps */
+    .step-3d {
+        position: relative;
+        background: var(--bg-white);
+        border-radius: 1rem;
+        padding: 2rem 1rem;
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        transform: translateY(0);
+        transition: all 0.3s ease;
+    }
+
+    .step-3d:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.2);
+    }
+
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        transform: translateZ(10px);
+        transition: transform 0.3s ease;
+    }
+
+    .step-3d:hover .step-number {
+        transform: translateZ(20px) scale(1.1);
+    }
+
+    /* 3D Stats Card */
+    .stats-3d {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        border-radius: 2rem;
+        padding: 3rem;
+        color: white;
+        box-shadow: 0 30px 40px -15px rgba(79, 70, 229, 0.4);
+        transform: perspective(1000px) rotateX(0deg);
+        transition: transform 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stats-3d:hover {
+        transform: perspective(1000px) rotateX(2deg);
+    }
+
+    .stats-3d::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        animation: rotate 40s linear infinite;
+    }
+
+    .stat-item {
+        position: relative;
+        z-index: 1;
+        transform: translateZ(20px);
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+        opacity: 0.9;
+        letter-spacing: 0.5px;
+    }
+
+    /* Gradient Text */
+    .gradient-text {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300), var(--accent-1));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-size: 200% 200%;
+        animation: gradient 5s ease infinite;
+    }
+
+    @keyframes gradient {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    /* Buttons with 3D effect */
+    .btn-3d-primary {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        transform: translateY(0);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-3d-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-3d-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-3d-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-3d-outline {
+        background: transparent;
+        color: var(--primary-100);
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: 2px solid var(--primary-100);
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        transform: translateY(0);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .btn-3d-outline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        transition: width 0.3s ease;
+        z-index: -1;
+    }
+
+    .btn-3d-outline:hover {
+        color: white;
+        border-color: transparent;
+        transform: translateY(-3px);
+        box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-3d-outline:hover::before {
+        width: 100%;
+    }
+
+    /* Floating animation */
+    .float-3d {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0) translateZ(0);
+        }
+
+        50% {
+            transform: translateY(-10px) translateZ(20px);
+        }
+    }
+
+    /* Grid layout enhancements */
+    .grid-3d {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        perspective: 1000px;
+    }
+
+    /* Section titles */
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+        display: inline-block;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-100), var(--primary-300));
+        border-radius: 2px;
+    }
+</style>
+
+<div class="container" style="padding: 4rem 0;">
+    <!-- Hero Section with 3D Effect -->
+    <div class="hero-section">
+        <div style="position: relative; z-index: 1;">
+            <h1 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 1.5rem; text-align: center;">
+                <span class="gradient-text">Automated Student</span><br>
+                <span
+                    style="background: linear-gradient(135deg, var(--primary-200), var(--accent-1)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Answer
+                    Scoring</span>
+            </h1>
+            <p
+                style="font-size: 1.25rem; color: var(--gray-600); max-width: 800px; margin: 0 auto 2rem; text-align: center; line-height: 1.8;">
+                Leverage the power of AI to automatically grade student answers with high accuracy.
+                Save time and provide consistent feedback with our state-of-the-art model.
+            </p>
+            {% if not current_user.is_authenticated %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{{ url_for('register') }}" class="btn-3d-primary">
+                    <i class="fas fa-user-plus"></i> Get Started
+                </a>
+                <a href="{{ url_for('login') }}" class="btn-3d-outline">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+            {% else %}
+            <div style="text-align: center;">
+                <a href="{{ url_for('predict') }}" class="btn-3d-primary">
+                    <i class="fas fa-magic"></i> Try It Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 3D Floating Elements -->
+        <div style="position: absolute; top: 20%; left: 5%; opacity: 0.1; font-size: 4rem; transform: rotate(-15deg);"
+            class="float-3d">
+            <i class="fas fa-robot" style="color: var(--primary-100);"></i>
+        </div>
+        <div style="position: absolute; bottom: 20%; right: 5%; opacity: 0.1; font-size: 4rem; transform: rotate(15deg);"
+            class="float-3d" style="animation-delay: 1s;">
+            <i class="fas fa-brain" style="color: var(--primary-300);"></i>
+        </div>
+    </div>
+
+    <!-- Features Grid with 3D Cards -->
+    <h2 class="section-title gradient-text">Why Choose ASAG?</h2>
+    <div class="grid-3d">
+        <div class="card-3d">
+            <div style="text-align: center;">
+                <i class="fas fa-robot icon-3d"></i>
+                <h3 style="margin: 1.5rem 0 1rem; font-size: 1.5rem; font-weight: 700;">AI-Powered Scoring</h3>
+                <p style="color: var(--gray-600); line-height: 1.7;">Advanced model trained on thousands of student
+                    answers for accurate scoring with 95%+ accuracy</p>
+            </div>
+            <!-- Decorative elements -->
+            <div style="position: absolute; bottom: 10px; right: 10px; opacity: 0.05;">
+                <i class="fas fa-circle" style="font-size: 5rem;"></i>
+            </div>
+        </div>
+
+        <div class="card-3d">
+            <div style="text-align: center;">
+                <i class="fas fa-bolt icon-3d"></i>
+                <h3 style="margin: 1.5rem 0 1rem; font-size: 1.5rem; font-weight: 700;">Instant Results</h3>
+                <p style="color: var(--gray-600); line-height: 1.7;">Get scores and detailed feedback in milliseconds,
+                    not hours. Perfect for real-time assessment</p>
+            </div>
+            <div style="position: absolute; bottom: 10px; right: 10px; opacity: 0.05;">
+                <i class="fas fa-bolt" style="font-size: 5rem;"></i>
+            </div>
+        </div>
+
+        <div class="card-3d">
+            <div style="text-align: center;">
+                <i class="fas fa-chart-line icon-3d"></i>
+                <h3 style="margin: 1.5rem 0 1rem; font-size: 1.5rem; font-weight: 700;">Track Progress</h3>
+                <p style="color: var(--gray-600); line-height: 1.7;">Monitor student performance over time with detailed
+                    analytics and comprehensive history</p>
+            </div>
+            <div style="position: absolute; bottom: 10px; right: 10px; opacity: 0.05;">
+                <i class="fas fa-chart-line" style="font-size: 5rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works with 3D Steps -->
+    <div style="margin-top: 6rem;">
+        <h2 class="section-title gradient-text">How It Works</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; perspective: 1000px;">
+            <div class="step-3d">
+                <div class="step-number">1</div>
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 1.25rem; font-weight: 700;">Input Question & Answers</h4>
+                <p style="color: var(--gray-600);">Provide the question, reference answer, and student's answer in our
+                    intuitive interface</p>
+                <div style="margin-top: 1rem; color: var(--primary-200);">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="step-3d" style="animation-delay: 0.2s;">
+                <div class="step-number">2</div>
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 1.25rem; font-weight: 700;">AI Analysis</h4>
+                <p style="color: var(--gray-600);">Our advanced model analyzes semantic meaning and compares with
+                    reference answer</p>
+                <div style="margin-top: 1rem; color: var(--primary-200);">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="step-3d" style="animation-delay: 0.4s;">
+                <div class="step-number">3</div>
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 1.25rem; font-weight: 700;">Get Score & Feedback</h4>
+                <p style="color: var(--gray-600);">Receive instant score with grade, percentage, and detailed
+                    personalized feedback</p>
+                <div style="margin-top: 1rem; color: var(--primary-200);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats with 3D Effect -->
+    <div style="margin-top: 6rem;">
+        <div class="stats-3d">
+            <div
+                style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; text-align: center; position: relative; z-index: 1;">
+                <div class="stat-item">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Accuracy Rate</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">Consistently high</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Answers Scored</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">And growing daily</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Availability</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">Always ready to serve</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust Badges -->
+    <div style="margin-top: 4rem; text-align: center;">
+        <p style="color: var(--gray-500); margin-bottom: 2rem; font-size: 0.875rem; letter-spacing: 1px;">TRUSTED BY
+            EDUCATORS WORLDWIDE</p>
+        <div style="display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; opacity: 0.7;">
+            <i class="fas fa-university" style="font-size: 2rem; color: var(--gray-400);"></i>
+            <i class="fas fa-school" style="font-size: 2rem; color: var(--gray-400);"></i>
+            <i class="fas fa-graduation-cap" style="font-size: 2rem; color: var(--gray-400);"></i>
+            <i class="fas fa-chalkboard-teacher" style="font-size: 2rem; color: var(--gray-400);"></i>
+            <i class="fas fa-book-open" style="font-size: 2rem; color: var(--gray-400);"></i>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div style="margin-top: 6rem; text-align: center;">
+        <div class="card-3d" style="background: linear-gradient(135deg, rgba(79,70,229,0.05), rgba(16,185,129,0.05));">
+            <h3 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">Ready to Transform Your Grading?</h3>
+            <p style="color: var(--gray-600); max-width: 600px; margin: 0 auto 2rem;">Join thousands of educators who
+                are saving time and providing better feedback with ASAG</p>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn-3d-primary" style="padding: 1rem 3rem;">
+                <i class="fas fa-rocket"></i> Start Free Trial
+            </a>
+            {% else %}
+            <a href="{{ url_for('predict') }}" class="btn-3d-primary" style="padding: 1rem 3rem;">
+                <i class="fas fa-magic"></i> Make Your First Prediction
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Add smooth scroll behavior -->
+<script>
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Add parallax effect on scroll
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const heroSection = document.querySelector('.hero-section');
+        if (heroSection) {
+            heroSection.style.transform = `perspective(1000px) rotateX(${scrolled * 0.01}deg) rotateY(${scrolled * 0.005}deg)`;
+        }
+    });
+
+    // Add intersection observer for fade-in animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+
+    document.querySelectorAll('.card-3d, .step-3d, .stats-3d').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,965 @@
+{% extends "base.html" %}
+
+{% block title %}History - ASAG{% endblock %}
+
+{% block content %}
+<style>
+    /* 3D Design Elements for History Page */
+    :root {
+        --primary-100: #4f46e5;
+        --primary-200: #6366f1;
+        --primary-300: #818cf8;
+        --accent-1: #10b981;
+        --accent-2: #f59e0b;
+        --accent-3: #ef4444;
+        --bg-light: #f8fafc;
+        --bg-white: #ffffff;
+        --shadow-3d: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05) inset;
+        --shadow-hover: 0 25px 30px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(79, 70, 229, 0.1) inset;
+        --shadow-glow: 0 0 30px rgba(79, 70, 229, 0.2);
+    }
+
+    body {
+        background: var(--bg-light);
+    }
+
+    /* Header Section */
+    .history-header-3d {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        background: var(--bg-white);
+        padding: 1.5rem 2rem;
+        border-radius: 1.5rem;
+        box-shadow: var(--shadow-3d);
+        transform: perspective(1000px) rotateX(0deg);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .history-header-3d:hover {
+        transform: perspective(1000px) rotateX(1deg);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .history-header-3d::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.03) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .history-title {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .history-title i {
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .history-title h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    /* 3D Filter Card */
+    .filter-card-3d {
+        background: var(--bg-white);
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-3d);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filter-card-3d:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    .filter-container {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .search-wrapper-3d {
+        flex: 1;
+        position: relative;
+        min-width: 250px;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        z-index: 2;
+    }
+
+    .search-input-3d {
+        width: 100%;
+        padding: 0.875rem 1rem 0.875rem 2.75rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 1rem;
+        background: var(--bg-white);
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-input-3d:focus {
+        outline: none;
+        border-color: var(--primary-200);
+        box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.3), 0 0 0 3px rgba(79, 70, 229, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .filter-select-3d {
+        padding: 0.875rem 2rem 0.875rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 1rem;
+        background: var(--bg-white);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        min-width: 150px;
+    }
+
+    .filter-select-3d:focus {
+        outline: none;
+        border-color: var(--primary-200);
+        box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-3d-outline {
+        background: transparent;
+        color: var(--primary-100);
+        padding: 0.875rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        border: 2px solid var(--primary-100);
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        transform: translateY(0);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-3d-outline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        transition: width 0.3s ease;
+        z-index: -1;
+    }
+
+    .btn-3d-outline:hover {
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-3d-outline:hover::before {
+        width: 100%;
+    }
+
+    /* 3D Table Container */
+    .table-container-3d {
+        background: var(--bg-white);
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-3d);
+        overflow-x: auto;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+    }
+
+    .table-container-3d:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    .table-3d {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table-3d thead tr {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(16, 185, 129, 0.05));
+        border-radius: 1rem;
+    }
+
+    .table-3d th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--gray-700);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        position: relative;
+    }
+
+    .table-3d th i {
+        margin-right: 0.5rem;
+        color: var(--primary-200);
+    }
+
+    .table-3d td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+    }
+
+    .table-3d tbody tr {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .table-3d tbody tr:hover {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.02), rgba(16, 185, 129, 0.02));
+        transform: scale(1.01);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Score Bar 3D */
+    .score-bar-3d {
+        width: 120px;
+        height: 8px;
+        background: var(--gray-200);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .score-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+        background: linear-gradient(90deg, var(--primary-200), var(--primary-100));
+        position: relative;
+        overflow: hidden;
+    }
+
+    .score-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    /* Grade Badge 3D */
+    .grade-badge-3d {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transform: translateY(0);
+        transition: all 0.3s ease;
+        min-width: 60px;
+        text-align: center;
+    }
+
+    .grade-badge-3d:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .grade-A {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    .grade-B {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .grade-C {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .grade-D {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+
+    .grade-F {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    /* Action Buttons 3D */
+    .action-btn-3d {
+        background: none;
+        border: none;
+        color: var(--gray-500);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        transform: translateZ(0);
+        font-size: 1rem;
+    }
+
+    .action-btn-3d:hover {
+        color: var(--primary-200);
+        background: rgba(79, 70, 229, 0.1);
+        transform: translateY(-2px) scale(1.1);
+    }
+
+    .action-btn-3d.delete:hover {
+        color: var(--accent-3);
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Pagination 3D */
+    .pagination-3d {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .pagination-item {
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        background: var(--bg-white);
+        color: var(--gray-700);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--gray-200);
+    }
+
+    .pagination-item:hover {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -5px rgba(79, 70, 229, 0.4);
+        border-color: transparent;
+    }
+
+    .pagination-item.active {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-300));
+        color: white;
+        border-color: transparent;
+        font-weight: 600;
+    }
+
+    .pagination-ellipsis {
+        padding: 0.5rem;
+        color: var(--gray-500);
+    }
+
+    /* Empty State 3D */
+    .empty-state-3d {
+        background: var(--bg-white);
+        border-radius: 2rem;
+        padding: 4rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-3d);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .empty-state-3d::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.03) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+
+    .empty-icon-3d {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(16, 185, 129, 0.1));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 3rem;
+        color: var(--primary-200);
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .summary-card-3d {
+        background: var(--bg-white);
+        border-radius: 1rem;
+        padding: 1rem;
+        box-shadow: var(--shadow-3d);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .summary-card-3d:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(16, 185, 129, 0.1));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--primary-200);
+    }
+
+    .summary-info h4 {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-bottom: 0.25rem;
+    }
+
+    .summary-info p {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin: 0;
+    }
+
+    /* Tooltip */
+    .tooltip-3d {
+        position: relative;
+    }
+
+    .tooltip-3d:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-5px);
+        background: var(--gray-800);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        z-index: 10;
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .filter-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .history-header-3d {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="container" style="padding: 2rem 0;">
+    <!-- Header with 3D Effect -->
+    <div class="history-header-3d">
+        <div class="history-title">
+            <i class="fas fa-history"></i>
+            <h1>Prediction History</h1>
+        </div>
+        <a href="{{ url_for('predict') }}" class="btn-3d-outline">
+            <i class="fas fa-plus"></i> New Prediction
+        </a>
+    </div>
+
+    <!-- Summary Stats -->
+    <!-- Summary Stats -->
+    {% if predictions.items %}
+    <div class="summary-grid">
+        <div class="summary-card-3d">
+            <div class="summary-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="summary-info">
+                <h4>Total Predictions</h4>
+                <p>{{ predictions.total }}</p>
+            </div>
+        </div>
+        <div class="summary-card-3d">
+            <div class="summary-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="summary-info">
+                <h4>Average Score</h4>
+                <p>{{ "%.1f"|format(predictions.items|map(attribute='predicted_score')|sum / predictions.items|length *
+                    100) }}%</p>
+            </div>
+        </div>
+        <div class="summary-card-3d">
+            <div class="summary-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="summary-info">
+                <h4>Highest Grade</h4>
+                <p>{% set grades = predictions.items|map(attribute='grade_letter')|list %}
+                    {% if 'A' in grades %}A{% elif 'B' in grades %}B{% elif 'C' in grades %}C{% else %}D{% endif %}</p>
+            </div>
+        </div>
+        <div class="summary-card-3d">
+            <div class="summary-icon">
+                <i class="fas fa-calendar"></i>
+            </div>
+            <div class="summary-info">
+                <h4>Total Entries</h4>
+                <p>{{ predictions.items|length }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <!-- Filter/Search Bar with 3D Design -->
+    <div class="filter-card-3d">
+        <div class="filter-container">
+            <div class="search-wrapper-3d">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input-3d" id="searchInput"
+                    placeholder="Search by question, answer, or feedback..." onkeyup="filterTable()">
+            </div>
+
+            <select class="filter-select-3d" id="gradeFilter" onchange="filterTable()">
+                <option value="">All Grades</option>
+                <option value="A">Grade A (90-100%)</option>
+                <option value="B">Grade B (80-89%)</option>
+                <option value="C">Grade C (70-79%)</option>
+                <option value="D">Grade D (60-69%)</option>
+                <option value="F">Grade F (Below 60%)</option>
+            </select>
+
+            <button class="btn-3d-outline" onclick="exportData()" data-tooltip="Export as CSV">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+
+        <!-- Active Filters -->
+        <div id="activeFilters" style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span
+                style="background: var(--gray-100); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-filter" style="color: var(--primary-200);"></i>
+                <span id="filterCount">Showing all predictions</span>
+            </span>
+        </div>
+    </div>
+
+    {% if predictions.items %}
+    <!-- 3D Table -->
+    <div class="table-container-3d">
+        <table class="table-3d" id="predictionsTable">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-calendar"></i> Date</th>
+                    <th><i class="fas fa-question-circle"></i> Question</th>
+                    <th><i class="fas fa-book"></i> Reference</th>
+                    <th><i class="fas fa-user-graduate"></i> Student Answer</th>
+                    <th><i class="fas fa-chart-line"></i> Score</th>
+                    <th><i class="fas fa-tag"></i> Grade</th>
+                    <th><i class="fas fa-cog"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions.items %}
+                <tr data-grade="{{ pred.grade_letter }}" onclick="viewDetails('{{ pred.id }}')"
+                    style="cursor: pointer;">
+                    <td>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-weight: 600;">{{ pred.created_at.strftime('%b %d, %Y') }}</span>
+                            <span style="font-size: 0.7rem; color: var(--gray-500);">{{ pred.created_at.strftime('%I:%M
+                                %p') }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span data-tooltip="{{ pred.question }}">{{ pred.question[:40] }}...</span>
+                    </td>
+                    <td>
+                        <span data-tooltip="{{ pred.reference_answer }}">{{ pred.reference_answer[:40] }}...</span>
+                    </td>
+                    <td>
+                        <span data-tooltip="{{ pred.student_answer }}">{{ pred.student_answer[:40] }}...</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column;">
+                            <div class="score-bar-3d">
+                                <div class="score-fill" style="width: {{ pred.predicted_score * 100 }}%;"></div>
+                            </div>
+                            <span style="font-size: 0.875rem; font-weight: 600;">{{ "%.1f"|format(pred.predicted_score *
+                                100) }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="grade-badge-3d grade-{{ pred.grade_letter }}">
+                            {{ pred.grade_letter }}
+                        </span>
+                    </td>
+                    <td onclick="event.stopPropagation()">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button onclick="viewDetails('{{ pred.id }}')" class="action-btn-3d tooltip-3d"
+                                data-tooltip="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <form method="POST" action="{{ url_for('delete_prediction', prediction_id=pred.id) }}"
+                                style="display: inline;" onsubmit="return confirmDelete(event)">
+                                <button type="submit" class="action-btn-3d delete tooltip-3d" data-tooltip="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3D Pagination -->
+    <div class="pagination-3d">
+        {% if predictions.has_prev %}
+        <a href="{{ url_for('history', page=predictions.prev_num) }}" class="pagination-item">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        {% endif %}
+
+        {% for page_num in range(1, predictions.pages + 1) %}
+        {% if page_num == predictions.page %}
+        <span class="pagination-item active">{{ page_num }}</span>
+        {% elif page_num <= 3 or page_num> predictions.pages - 3 or (page_num >= predictions.page - 2 and page_num <=
+                predictions.page + 2) %} <a href="{{ url_for('history', page=page_num) }}" class="pagination-item">{{
+                page_num }}</a>
+                {% elif page_num == 4 or page_num == predictions.pages - 3 %}
+                <span class="pagination-ellipsis">...</span>
+                {% endif %}
+                {% endfor %}
+
+                {% if predictions.has_next %}
+                <a href="{{ url_for('history', page=predictions.next_num) }}" class="pagination-item">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+    </div>
+
+    <!-- Results Info -->
+    <div style="text-align: center; margin-top: 1rem; color: var(--gray-500); font-size: 0.875rem;">
+        Showing {{ predictions.items|length }} of {{ predictions.total }} predictions
+    </div>
+
+    {% else %}
+    <!-- 3D Empty State -->
+    <div class="empty-state-3d">
+        <div class="empty-icon-3d">
+            <i class="fas fa-history"></i>
+        </div>
+        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">No prediction history yet</h3>
+        <p style="color: var(--gray-600); max-width: 400px; margin: 0 auto 1.5rem;">
+            Start scoring answers to build your history! Your past predictions will appear here with detailed analytics.
+        </p>
+        <a href="{{ url_for('predict') }}" class="btn-3d-outline" style="padding: 0.875rem 2rem;">
+            <i class="fas fa-plus"></i> Make Your First Prediction
+        </a>
+
+        <!-- Quick tips -->
+        <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check-circle" style="color: var(--accent-1);"></i>
+                <span style="font-size: 0.875rem; color: var(--gray-600);">Track all scores</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check-circle" style="color: var(--accent-1);"></i>
+                <span style="font-size: 0.875rem; color: var(--gray-600);">Filter by grade</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check-circle" style="color: var(--accent-1);"></i>
+                <span style="font-size: 0.875rem; color: var(--gray-600);">Export data</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Filter table function
+    function filterTable() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        const gradeFilter = document.getElementById('gradeFilter').value;
+        const rows = document.querySelectorAll('#predictionsTable tbody tr');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const grade = row.dataset.grade;
+
+            const matchesSearch = text.includes(searchInput);
+            const matchesGrade = !gradeFilter || grade === gradeFilter;
+
+            if (matchesSearch && matchesGrade) {
+                row.style.display = '';
+                visibleCount++;
+                // Add highlight animation
+                row.style.animation = 'none';
+                row.offsetHeight;
+                row.style.animation = 'highlight 0.5s ease';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Update filter count
+        const filterCount = document.getElementById('filterCount');
+        const totalRows = rows.length;
+        filterCount.textContent = `Showing ${visibleCount} of ${totalRows} predictions`;
+
+        // Add highlight animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes highlight {
+                0% { background-color: rgba(79, 70, 229, 0.1); }
+                100% { background-color: transparent; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // View details function with modal
+    function viewDetails(id) {
+        // You can implement a modal or redirect to a details page
+        // For now, we'll show a toast notification
+        showNotification(`Viewing details for prediction #${id}`, 'info');
+
+        // Optional: You can redirect to a dedicated details page
+        // window.location.href = `/prediction/${id}`;
+    }
+
+    // Confirm delete with animation
+    function confirmDelete(event) {
+        if (!confirm('Are you sure you want to delete this prediction? This action cannot be undone.')) {
+            event.preventDefault();
+            return false;
+        }
+
+        // Add loading state to button
+        const button = event.target.closest('button');
+        if (button) {
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            button.disabled = true;
+        }
+        return true;
+    }
+
+    // Export data function
+    function exportData() {
+        const rows = [];
+        const table = document.getElementById('predictionsTable');
+
+        // Get headers
+        const headers = [];
+        table.querySelectorAll('thead th').forEach(th => {
+            headers.push(th.textContent.replace(/[^\w\s]/gi, '').trim());
+        });
+        rows.push(headers.join(','));
+
+        // Get visible data rows
+        table.querySelectorAll('tbody tr').forEach(tr => {
+            if (tr.style.display !== 'none') {
+                const row = [];
+                tr.querySelectorAll('td').forEach(td => {
+                    // Clean the text content
+                    let text = td.textContent.trim().replace(/"/g, '""');
+                    // Remove extra whitespace
+                    text = text.replace(/\s+/g, ' ');
+                    row.push('"' + text + '"');
+                });
+                rows.push(row.join(','));
+            }
+        });
+
+        // Download CSV
+        const csv = rows.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `asag_predictions_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+
+        // Show success notification
+        showNotification('Export completed successfully!', 'success');
+    }
+
+    // Notification system
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: ${type === 'success' ? 'linear-gradient(135deg, #10b981, #34d399)' :
+                type === 'error' ? 'linear-gradient(135deg, #ef4444, #dc2626)' :
+                    'linear-gradient(135deg, #4f46e5, #6366f1)'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideInRight 0.3s ease;
+            transform: translateZ(20px);
+            font-weight: 500;
+        `;
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOutRight 0.3s ease';
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 300);
+        }, 3000);
+    }
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%) translateZ(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) translateZ(20px);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0) translateZ(20px);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%) translateZ(20px);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize tooltips
+    document.querySelectorAll('[data-tooltip]').forEach(element => {
+        element.addEventListener('mouseenter', (e) => {
+            const tooltip = e.target.getAttribute('data-tooltip');
+            if (tooltip) {
+                // Tooltip is handled by CSS
+            }
+        });
+    });
+
+    // Add keyboard shortcut (Ctrl+F to focus search)
+    document.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.key === 'f') {
+            e.preventDefault();
+            document.getElementById('searchInput').focus();
+        }
+    });
+
+    // Initialize filter count on load
+    window.addEventListener('load', function () {
+        filterTable();
+    });
+</script>
+{% endblock %}

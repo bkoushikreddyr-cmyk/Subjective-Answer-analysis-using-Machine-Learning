@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - ASAG{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; padding: 2rem 0;">
+    <div class="card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 2.5rem; color: white; font-weight: bold;">
+                    {{ user.username[0]|upper }}
+                </span>
+            </div>
+            <h2>{{ user.username }}</h2>
+            <p style="color: var(--gray-600);">
+                <i class="fas fa-envelope"></i> {{ user.email }}
+            </p>
+            <p style="color: var(--gray-600);">
+                <i class="fas fa-calendar"></i> Member since {{ user.created_at.strftime('%B %d, %Y') }}
+            </p>
+        </div>
+
+        <!-- Stats -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                <div style="font-size: 1.5rem; font-weight: bold;">{{ user.predictions|length }}</div>
+                <div style="color: var(--gray-600);">Total Predictions</div>
+            </div>
+            <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                <div style="font-size: 1.5rem; font-weight: bold;">
+                    {% set avg = user.predictions|map(attribute='predicted_score')|sum / user.predictions|length if user.predictions else 0 %}
+                    {{ "%.1f"|format(avg * 100) }}%
+                </div>
+                <div style="color: var(--gray-600);">Average Score</div>
+            </div>
+            <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                <div style="font-size: 1.5rem; font-weight: bold;">
+                    {% set grades = user.predictions|map(attribute='grade_letter')|list %}
+                    {{ grades|select('equalto', 'A')|list|length }}
+                </div>
+                <div style="color: var(--gray-600);">A Grades</div>
+            </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <h3 style="margin-bottom: 1rem;">Edit Profile</h3>
+        <form method="POST" action="{{ url_for('update_profile') }}">
+            <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       value="{{ user.email }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="current_password">Current Password</label>
+                <input type="password" class="form-control" id="current_password" name="current_password" 
+                       placeholder="Enter current password">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="new_password">New Password</label>
+                <input type="password" class="form-control" id="new_password" name="new_password" 
+                       placeholder="Leave blank to keep current">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirm_new_password">Confirm New Password</label>
+                <input type="password" class="form-control" id="confirm_new_password" name="confirm_new_password" 
+                       placeholder="Confirm new password">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-save"></i> Update Profile
+            </button>
+        </form>
+
+        <!-- Danger Zone -->
+        <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--danger);">
+            <h3 style="color: var(--danger); margin-bottom: 1rem;">Danger Zone</h3>
+            <button onclick="deleteAccount()" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteAccount() {
+    if (confirm('Are you sure you want to delete your account? This action cannot be undone!')) {
+        // Implement account deletion
+        alert('Account deletion feature coming soon');
+    }
+}
+
+// Password match validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const newPass = document.getElementById('new_password').value;
+    const confirmPass = document.getElementById('confirm_new_password').value;
+    
+    if (newPass && newPass !== confirmPass) {
+        e.preventDefault();
+        alert('New passwords do not match!');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+MODELS USED IN THE ASAG SCORE PREDICTION PIPELINE:
+
+===============================================================================
+PRIMARY PREDICTION MODELS (2 Models):
+===============================================================================
+1. XGBOOST (Extreme Gradient Boosting)
+   - Type: Gradient boosting framework
+   - Parameters: 1000 trees, max_depth=6, learning_rate=0.01
+   - Purpose: Main regression model for grade prediction
+   - Strengths: Handles complex patterns, good with tabular data
+
+2. RANDOM FOREST
+   - Type: Ensemble of decision trees
+   - Parameters: 500 trees, max_depth=10
+   - Purpose: Robust baseline model, reduces overfitting
+   - Strengths: Handles non-linear relationships, feature importance
+
+===============================================================================
+ENSEMBLE MODELS (2 Combinations):
+===============================================================================
+1. SIMPLE AVERAGE ENSEMBLE
+   - Formula: (XGBoost prediction + Random Forest prediction) / 2
+   - Purpose: Basic model averaging for stability
+
+2. WEIGHTED ENSEMBLE (PRIMARY)
+   - Formula: 0.6 * XGBoost + 0.4 * Random Forest
+   - Purpose: Weighted combination favoring XGBoost performance
+   - Status: Used as final model for predictions
+
+===============================================================================
+FEATURE EXTRACTION MODELS (5 Models):
+===============================================================================
+1. TF-IDF VECTORIZER
+   - Type: Term Frequency-Inverse Document Frequency
+   - Features: 100-dimensional vectors
+   - Purpose: Extracts lexical similarity features
+   - Output: Cosine similarities between question, answer, reference
+
+2. CUSTOM WORD2VEC
+   - Type: Word embeddings trained on dataset
+   - Parameters: 100 dimensions, window=5, min_count=1
+   - Purpose: Learns semantic relationships from your specific data
+   - Output: Document vectors and cosine similarities
+
+3. PRE-TRAINED GLOVE (Word2Vec)
+   - Model: glove-wiki-gigaword-100
+   - Purpose: Provides pre-trained word embeddings
+   - Application: Used for Word Mover's Distance calculation
+   - Output: WMD distances between text pairs
+
+4. SENTENCE TRANSFORMERS
+   - Model: all-MiniLM-L6-v2
+   - Type: Transformer-based sentence embeddings
+   - Purpose: State-of-the-art semantic similarity
+   - Output: Cosine similarities and Euclidean distances
+
+5. DEBERTA TRANSFORMER
+   - Model: microsoft/deberta-base
+   - Type: Advanced transformer architecture
+   - Purpose: Deep contextual embeddings
+   - Output: Semantic similarity features
+
+===============================================================================
+SUPPORTING MODELS/TECHNIQUES:
+===============================================================================
+1. STANDARD SCALER
+   - Purpose: Normalizes all features to zero mean and unit variance
+   - Application: Applied before model training for better convergence
+
+2. EVALUATION METRICS SUITE:
+   - Regression: MSE, RMSE, MAE, R² Score
+   - Classification: Accuracy (±0.1), F1 Score, Precision, Recall
+
+===============================================================================
+TOTAL MODEL COUNT: 10 COMPONENTS
+===============================================================================
+Feature Extraction Layer (5 models) → Feature Engineering → 
+Prediction Layer (2 models) → Ensemble Layer (2 combinations) → 
+Final Output
+
+===============================================================================
+PIPELINE ARCHITECTURE:
+===============================================================================
+RAW TEXT → [Feature Extraction Models] → ENGINEERED FEATURES → 
+[Scaler] → NORMALIZED FEATURES → [XGBoost + Random Forest] → 
+PREDICTIONS → [Ensemble] → FINAL GRADE PREDICTION
+
+===============================================================================
+KEY CHARACTERISTICS:
+===============================================================================
+• Multi-model feature extraction captures different text aspects
+• Ensemble approach combines strengths of XGBoost and Random Forest
+• Both traditional (TF-IDF) and modern (Transformer) NLP techniques
+• Comprehensive evaluation with both regression and classification metrics
+• Production-ready with model persistence and prediction functions
